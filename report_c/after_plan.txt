@@ -1,0 +1,19 @@
+Aggregate  (cost=686.64..686.65 rows=1 width=8) (actual time=8.799..8.800 rows=1.00 loops=1)
+  Buffers: shared hit=53
+  ->  Subquery Scan on ordered  (cost=0.49..678.78 rows=3144 width=0) (actual time=0.056..8.425 rows=5682.00 loops=1)
+        Filter: ((ordered.prev_at IS NULL) OR (ordered.prev_at < (ordered.played_at - '00:30:00'::interval)))
+        Rows Removed by Filter: 4358
+        Buffers: shared hit=53
+        ->  WindowAgg  (cost=0.49..538.68 rows=9340 width=20) (actual time=0.055..6.937 rows=10040.00 loops=1)
+              Window: w1 AS (ORDER BY p.played_at)
+              Storage: Memory  Maximum Storage: 17kB
+              Buffers: shared hit=53
+              ->  Index Only Scan using idx_plays_user_played_at_track on plays p  (cost=0.43..398.58 rows=9340 width=12) (actual time=0.040..1.742 rows=10040.00 loops=1)
+                    Index Cond: ((user_id = 1) AND (played_at >= '2025-01-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                    Heap Fetches: 0
+                    Index Searches: 1
+                    Buffers: shared hit=53
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.445 ms
+Execution Time: 8.875 ms
